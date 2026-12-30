@@ -44,4 +44,14 @@ class Location extends Model
         return $query->where('status',1);
     }
 
+    public function halaqohs()
+    {
+        return $this->hasMany(Halaqoh::class);
+    }
+
+    public function schedules()
+    {
+        return $this->hasMany(LocationSchedule::class);
+    }
+
 }

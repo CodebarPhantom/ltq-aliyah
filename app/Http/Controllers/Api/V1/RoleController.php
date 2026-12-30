@@ -74,7 +74,7 @@ class RoleController extends MasterController
     public function getAllRole()
     {
         $func = function () {
-            //Gate::authorize('readPolicy', Role::class);
+            Gate::authorize('readPolicy', Role::class);
 
             $rolesData = $this->roleService->getAllRole()->select('id','name')->toArray();
 

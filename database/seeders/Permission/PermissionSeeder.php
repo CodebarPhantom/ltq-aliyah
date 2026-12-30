@@ -3,6 +3,7 @@ namespace Database\Seeders\Permission;
 
 use App\Models\PermissionGroup;
 use App\Models\Permission;
+use App\Models\Role;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
 
@@ -13,6 +14,12 @@ class PermissionSeeder extends Seeder
         // Helper function to create permission group and permissions if they don't exist
         $this->createPermissionGroupWithPermissions('Penilaian', [
             'evaluation-create',
+        ]);
+
+        $this->createPermissionGroupWithPermissions('Absensi', [
+            'attendance-submit',
+            'attendance-manage',
+            'attendance-report',
         ]);
 
         $this->createPermissionGroupWithPermissions('Lokasi', [
@@ -51,6 +58,26 @@ class PermissionSeeder extends Seeder
             'user-delete'
         ]);
 
+
+        $this->grantAttendancePermissions();
+    }
+
+    /**
+     * Beri izin absensi ke role yang sudah ada. givePermissionTo idempoten dan tidak mencabut izin lain.
+     */
+    private function grantAttendancePermissions(): void
+    {
+        $grants = [
+            'Administrator' => ['attendance-submit', 'attendance-manage', 'attendance-report'],
+            'Peserta' => ['attendance-submit'],
+        ];
+
+        foreach ($grants as $roleName => $permissions) {
+            $role = Role::where('name', $roleName)->where('guard_name', 'web')->first();
+            if ($role) {
+                $role->givePermissionTo($permissions);
+            }
+        }
     }
 
     /**

@@ -14,6 +14,13 @@
         </div>
     </div>
     <div class="container-fixed">
+        @can('attendance-submit')
+            <!-- Pintu kembali ke halaman absen tanpa lewat menu -->
+            <a href="{{ route('absen.index') }}" class="btn btn-primary btn-lg flex justify-center w-full mb-6" data-testid="absen-today">
+                <i class="ki-filled ki-calendar-tick"></i>
+                Absen hari ini
+            </a>
+        @endcan
         <!-- Welcome Section -->
         <div class="flex flex-col justify-center gap-1 rounded-lg p-4 bg-primary-light pb-7.5 mb-6">
             <h3 class="text-md leading-none font-semibold text-gray-900">

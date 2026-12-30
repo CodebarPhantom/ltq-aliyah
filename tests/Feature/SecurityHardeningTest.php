@@ -276,7 +276,7 @@ class SecurityHardeningTest extends TestCase
     public function test_user_combobox_is_empty_for_user_without_location(): void
     {
         $this->makeUser([$this->locationA->id]);
-        $userWithoutLocation = $this->makeUser([]);
+        $userWithoutLocation = $this->makeUser([], evaluator: true);
 
         $this->actingAs($userWithoutLocation)
             ->getJson('/api/v1/users/get-combobox')

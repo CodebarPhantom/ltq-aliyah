@@ -94,6 +94,16 @@ class User extends Authenticatable
         return $query->where('is_active',true);
     }
 
+    /**
+     * Peserta yang hanya boleh absen (tanpa akses rekap/kelola absensi).
+     * Dipakai untuk mengarahkan login dan halaman utama ke /absen.
+     */
+    public function isAttendanceOnly(): bool
+    {
+        return $this->can('attendance-submit')
+            && ! $this->canAny(['attendance-report', 'attendance-manage']);
+    }
+
     public function latestNotificationAlls()
     {
         //$employeeView = Employee::where('id', $user->employee_id)->first();

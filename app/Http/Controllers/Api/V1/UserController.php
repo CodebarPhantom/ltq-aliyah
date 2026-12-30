@@ -82,7 +82,8 @@ class UserController extends MasterController
     public function getCombobox(Request $request)
     {
         $func = function () use ($request) {
-            //Gate::authorize('readPolicy', Departement::class);
+            // Daftar nama user hanya untuk penguji/admin, bukan untuk peserta
+            abort_unless($request->user()->canAny(['evaluation-create', 'attendance-manage']), 403);
 
             $locationId = $request->input('location_id');
             $locations = $this->userService->getAllUserForSelect($locationId);

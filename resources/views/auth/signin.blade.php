@@ -14,7 +14,7 @@ License: https://keenthemes.com/metronic/tailwind/docs/getting-started/license
 
 <head>
     <meta charset="utf-8">
-    <title> Al-Khumasi TahfizhPedia - {{ 'Signin' ?? 'Karawang' }} </title>
+    <title> Al-Khumasi TahfizhPedia - Masuk </title>
     <base href="/">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
@@ -98,19 +98,14 @@ License: https://keenthemes.com/metronic/tailwind/docs/getting-started/license
                             Email
                         </label>
                         <input class="input" name="email" placeholder="email@email.com" type="text"
-                            value="" />
+                            inputmode="email" autocomplete="username" value="{{ old('email') }}" />
                     </div>
                     <div class="flex flex-col gap-1">
-                        <div class="flex items-center justify-between gap-1">
-                            <label class="form-label font-normal text-gray-900">
-                                Password
-                                {{-- </label>
-        <a class="text-2sm link shrink-0" href="html/demo1/authentication/branded/reset-password/enter-email.html">
-         Forgot Password?
-        </a> --}}
-                        </div>
+                        <label class="form-label font-normal text-gray-900">
+                            Kata sandi
+                        </label>
                         <div class="input" data-toggle-password="true">
-                            <input name="password" placeholder="Enter Password" type="password" value="" />
+                            <input name="password" placeholder="Masukkan kata sandi" type="password" autocomplete="current-password" value="" />
                             <button class="btn btn-icon" data-toggle-password-trigger="true" type="button">
                                 <i class="ki-filled ki-eye text-gray-500 toggle-password-active:hidden">
                                 </i>
@@ -120,16 +115,19 @@ License: https://keenthemes.com/metronic/tailwind/docs/getting-started/license
                         </div>
                     </div>
                     <label class="checkbox-group">
-                        <input class="checkbox checkbox-sm" name="remember" type="checkbox" value="1" />
+                        <input class="checkbox checkbox-sm" name="remember" type="checkbox" value="1" checked />
                         <span class="checkbox-label">
-                            Remember me
+                            Ingat saya
                         </span>
                     </label>
+                    <p class="text-2sm text-gray-600">
+                        Lupa kata sandi? Hubungi admin.
+                    </p>
                     @if ($errors->any())
                         <!--begin:: Alert-->
                         <div class="flex flex-col justify-center gap-1 rounded-lg p-4 bg-danger-light">
                             <h3 class="text-md leading-none font-semibold text-gray-900">
-                                Attention Required!
+                                Periksa kembali
                             </h3>
                             @foreach ($errors->all() as $error)
                                 <p class="text-gray-700 text-2sm font-normal">
@@ -140,7 +138,7 @@ License: https://keenthemes.com/metronic/tailwind/docs/getting-started/license
                         <!--end:: Alert-->
                     @endif
                     <button class="btn btn-primary flex justify-center grow">
-                        Sign In
+                        Masuk
                     </button>
                 </form>
 

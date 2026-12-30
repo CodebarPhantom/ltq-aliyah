@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Auth\Access\AuthorizationException;
 use App\Exceptions\CustomException;
 use Exception;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -37,6 +38,13 @@ class MasterController extends Controller
     */
     public function callFunction($func, $view = null, $redirect = null)
     {
+        // Instance controller bisa dipakai ulang antar-request (route menyimpan instance),
+        // jadi state hasil request sebelumnya harus dibersihkan.
+        $this->data = null;
+        $this->messages = [];
+        $this->error = false;
+        $this->code = 200;
+
         if ($func) {
             DB::beginTransaction();
             try {
@@ -65,6 +73,9 @@ class MasterController extends Controller
                 } elseif ($e instanceof ModelNotFoundException) {
                     array_push($this->messages, $debug ? $e->getMessage() : 'Data tidak ditemukan.');
                     $this->code = 404;
+                } elseif ($e instanceof AuthorizationException) {
+                    array_push($this->messages, 'Anda tidak memiliki akses.');
+                    $this->code = 403;
                 } elseif ($e instanceof CustomException) {
                     array_push($this->messages, $e->getMessage());
                     $this->code = $e->getCode();

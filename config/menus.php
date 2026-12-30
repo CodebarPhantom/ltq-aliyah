@@ -24,6 +24,27 @@ return
                 'route' => 'forms.create.tahsin-tilawah',
                 'pathUrl' => ['forms/tahsin-tilawah*']
             ],
+            [
+                'title' => 'Absen',
+                'icon' => 'ki-filled ki-calendar-tick',
+                'permission' => ['attendance-submit'],
+                'route' => 'absen.index',
+                'pathUrl' => ['absen']
+            ],
+            [
+                'title' => 'Rekap Absen',
+                'icon' => 'ki-filled ki-calendar-2',
+                'permission' => ['attendance-report'],
+                'route' => 'attendance.report',
+                'pathUrl' => ['attendance/report*']
+            ],
+            [
+                'title' => 'Halaqoh & Jadwal',
+                'icon' => 'ki-filled ki-people',
+                'permission' => ['attendance-manage'],
+                'route' => 'attendance.halaqohs.index',
+                'pathUrl' => ['attendance/halaqohs*']
+            ],
             // [
             //     'header' => 'Administrator',
             //     'permission' => ['location-read','user-read','role-read','permission-read'],
