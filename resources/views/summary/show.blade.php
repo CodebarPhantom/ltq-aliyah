@@ -3,7 +3,6 @@
 
 @section('content')
     <!-- Container -->
-    {{-- @include('backoffice.config.company.partials.submenu') --}}
     <!-- Container -->
 
     <div class="container-fixed">

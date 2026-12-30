@@ -14,16 +14,6 @@ return
                 'pathUrl' => ['/', 'dashboard']
             ],
             // [
-            //     'header' => 'Aktifitas Saya',
-            // ],
-            // [
-            //     'title' => 'Kehadiran',
-            //     'icon' => 'ki-filled ki-calendar-tick',
-            //     'permission' => null,
-            //     'route' => 'my-activity.my-attendance.index',
-            //     'pathUrl' => ['my-activity/my-attendance*']
-            // ],
-            // [
             //     'header' => 'Musyrif',
             //     'permission' => ['evaluation-create'],
             // ],

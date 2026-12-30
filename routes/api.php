@@ -33,7 +33,6 @@ Route::as("api.")->group(function () {
 
         Route::middleware(['auth:sanctum'])->group(function () {
 
-            //Route::post('/notifications/mark-all-read', [BaseNotificationController::class, 'markAllAsRead'])->name('notifications.markAllRead');
 
             Route::prefix('/location')->as('location.')->group(function () {
                 Route::get('/datatable', [LocationController::class, 'dataTable'])->name('datatable');

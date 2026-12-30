@@ -2,7 +2,6 @@
 
 @section('content')
     <!-- Container -->
-    {{-- @include('backoffice.config.company.partials.submenu') --}}
     <!-- Container -->
     <form action="{{ route('users.store') }}" method="POST" enctype="multipart/form-data">
         @csrf

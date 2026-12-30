@@ -3,7 +3,6 @@
 
 @section('content')
     <!-- Container -->
-    {{-- @include('backoffice.config.company.partials.submenu') --}}
     <!-- Container -->
     <form id="tahsin-form" action="{{ route('forms.store', $data['formCode']) }}" method="POST" enctype="multipart/form-data">
         @csrf

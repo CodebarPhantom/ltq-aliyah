@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use App\Models\Workforce\EmployeeRoleRemunerationPackage;
 use Spatie\Permission\Models\Role as SpatieRole;
 
 
@@ -38,10 +37,5 @@ class Role extends SpatieRole
     public function scopeActive($query)
     {
         return $query->where('is_active',1);
-    }
-
-    public function remunerationPackages()
-    {
-        return $this->hasMany(EmployeeRoleRemunerationPackage::class,'role_id')->orderBy('value','desc');
     }
 }
