@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Form;
+use App\Models\Question;
 
 class FormService
 {
@@ -14,12 +15,12 @@ class FormService
 
     public function getForm(string $formCode)
     {
-       return Form::where('form_code', $formCode)->first();
+       return Form::where('form_code', $formCode)->firstOrFail();
     }
 
     public function getFormData(string $formCode)
     {
-        $form = Form::with(['categories.questions'])->where('form_code', $formCode)->first();
+        $form = Form::with(['categories.questions'])->where('form_code', $formCode)->firstOrFail();
 
         $sections = $form->categories->map(function ($cat) {
             return [
@@ -42,4 +43,17 @@ class FormService
     }
 
 
+
+    /**
+     * Semua id butir penilaian (questions) milik sebuah form, lewat kategorinya.
+     *
+     * @return int[]
+     */
+    public function getQuestionIds(Form $form): array
+    {
+        return Question::whereIn('category_id', $form->categories()->pluck('id'))
+            ->pluck('id')
+            ->map(fn($id) => (int) $id)
+            ->all();
+    }
 }

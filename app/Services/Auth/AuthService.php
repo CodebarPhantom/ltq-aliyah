@@ -2,14 +2,15 @@
 
 namespace App\Services\Auth;
 
-use Auth;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\ValidationException;
 
 class AuthService
 {
     public function loginUser(array $data)
     {
-        // Check if credentials are correct
-        if (!Auth::attempt(['email' => $data['email'], 'password' => $data['password']])) {
+        // Check if credentials are correct and the account is active
+        if (!Auth::attempt(['email' => $data['email'], 'password' => $data['password'], 'is_active' => true])) {
             // Return a custom exception for unauthorized access
             throw ValidationException::withMessages([
                 'email' => ['The provided credentials are incorrect.'],

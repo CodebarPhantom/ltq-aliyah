@@ -40,7 +40,7 @@ class LocationService extends MasterService
 
     public function getAllLocationForSelect()
     {
-        $authLocations = json_decode(auth()->user()->location_id, true) ?? [];
+        $authLocations = UserService::decodeLocationIds(auth()->user()->location_id);
 
         return Location::active()
             ->whereIn('id', $authLocations)

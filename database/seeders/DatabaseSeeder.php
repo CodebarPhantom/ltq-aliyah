@@ -26,18 +26,32 @@ class DatabaseSeeder extends Seeder
             ['name' => 'Administrator', 'guard_name' => 'web'],
             ['name' => 'Administrator', 'guard_name' => 'web']
         );
-        $user = User::where('email', 'muhamad.muslih@alkhumasi.id')->first();
+        // Kredensial admin diambil dari env, jangan pernah hardcode di repo.
+        $adminEmail = env('SEED_ADMIN_EMAIL');
+        $user = null;
 
-        if (!$user) {
-            // If user doesn't exist, create a new user
-            $user = User::create([
-                'name' => 'Muhamad Muslih',
-                'email' => 'muhamad.muslih@alkhumasi.id',
-                'email_verified_at' => now(),
-                'password' => Hash::make('admin@2024!'),
-                'remember_token' => Str::random(10),
-                'location_id' => $location->id
-            ]);
+        if (!$adminEmail) {
+            $this->command?->warn('SEED_ADMIN_EMAIL kosong: user admin tidak dibuat.');
+        } else {
+            $user = User::where('email', $adminEmail)->first();
+
+            if (!$user) {
+                $password = env('SEED_ADMIN_PASSWORD');
+
+                if (!$password) {
+                    $password = Str::password(16);
+                    $this->command?->warn("SEED_ADMIN_PASSWORD kosong, password admin di-generate: {$password}");
+                    $this->command?->warn('Simpan password ini sekarang dan segera ganti setelah login.');
+                }
+
+                $user = User::create([
+                    'name' => env('SEED_ADMIN_NAME', 'Administrator'),
+                    'email' => $adminEmail,
+                    'password' => Hash::make($password),
+                    'location_id' => json_encode([$location->id]),
+                    'role_id' => $role->id,
+                ]);
+            }
         }
 
         // Create or find the 'administrator' role

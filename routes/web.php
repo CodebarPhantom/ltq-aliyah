@@ -74,9 +74,6 @@ Route::middleware(['auth'/*, 'verified'*/])->group(function () {
             ->defaults('formCode', 'tahsin-tilawah')
             ->name('create.tahsin-tilawah');
 
-        Route::get('/tahsin-tilawah/store', [FormEntryController::class, 'store'])
-            ->defaults('formCode', 'tahsin-tilawah')
-            ->name('store.tahsin-tilawah');
     });
 
     Route::prefix("/summaries")->as("summaries.")->group(function () {

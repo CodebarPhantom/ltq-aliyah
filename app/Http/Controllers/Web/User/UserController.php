@@ -66,7 +66,7 @@ class UserController extends MasterController
                 'name' => 'required|string|max:255',
                 'email' => 'required|string|email|max:255|unique:users,email',
                 'location_id' => 'required|',
-                'password' => 'required|string|min:4|confirmed',
+                'password' => 'required|string|min:8|confirmed',
                 'role_id' => 'required|exists:roles,id',
                 //'url_image' => 'nullable|image|max:2048', // max 2MB
             ]);
@@ -148,7 +148,7 @@ class UserController extends MasterController
                 ],
                 'location_id'           => 'required',
                 'role_id'               => 'required|exists:roles,id',
-                'password'              => 'nullable|string|min:4|confirmed',
+                'password'              => 'nullable|string|min:8|confirmed',
                 'is_active'             => 'required|boolean',
             ]);
 

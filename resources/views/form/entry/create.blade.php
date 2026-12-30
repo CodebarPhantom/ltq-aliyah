@@ -5,7 +5,7 @@
     <!-- Container -->
     {{-- @include('backoffice.config.company.partials.submenu') --}}
     <!-- Container -->
-    <form id="tahsin-form" action="{{ route('forms.store.tahsin-tilawah') }}" method="POST" enctype="multipart/form-data">
+    <form id="tahsin-form" action="{{ route('forms.store', $data['formCode']) }}" method="POST" enctype="multipart/form-data">
         @csrf
         @method('POST')
         <input type="hidden" name="form_id" value="{{ $data['formData']['id'] }}">

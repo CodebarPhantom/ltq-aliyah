@@ -23,9 +23,14 @@ class EntryHeaderService
 
     public function getEntryAndDetailWithAnswer(int $entryId)
     {
+        // Hanya peserta (user_id) atau penguji (approver_id) yang boleh melihat entry ini
         $entryHeader = EntryHeader::where('id', $entryId)
+            ->where(function ($query) {
+                $query->where('user_id', Auth::id())
+                    ->orWhere('approver_id', Auth::id());
+            })
             ->with(['surah', 'approver', 'form.categories.questions', 'details', 'user'])
-            ->first();
+            ->firstOrFail();
 
         $sections = $entryHeader->form->categories->map(function ($category) use ($entryHeader) {
             return [

@@ -8,10 +8,13 @@ use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 
 class MasterController extends Controller
 {
+    private const GENERIC_ERROR_MESSAGE = 'Terjadi kesalahan pada server.';
+
     public $data;
     public $messages;
     public $error;
@@ -48,6 +51,7 @@ class MasterController extends Controller
                 report($e);
                 $this->error = true;
                 $this->code = 500;
+                $debug = (bool) config('app.debug');
 
                 if ($e instanceof ValidationException) {
                     $errors = $e->validator->errors()->getMessages();
@@ -56,15 +60,19 @@ class MasterController extends Controller
                     }
                     $this->code = $e->status;
                 } elseif ($e instanceof QueryException) {
-                    array_push($this->messages, $e->errorInfo[2]);
+                    // Pesan SQL mentah hanya ditampilkan saat debug
+                    array_push($this->messages, $debug ? $e->errorInfo[2] : self::GENERIC_ERROR_MESSAGE);
                 } elseif ($e instanceof ModelNotFoundException) {
-                    array_push($this->messages, $e->getMessage());
+                    array_push($this->messages, $debug ? $e->getMessage() : 'Data tidak ditemukan.');
                     $this->code = 404;
                 } elseif ($e instanceof CustomException) {
                     array_push($this->messages, $e->getMessage());
                     $this->code = $e->getCode();
+                } elseif ($e instanceof HttpExceptionInterface) {
+                    array_push($this->messages, $e->getMessage() ?: self::GENERIC_ERROR_MESSAGE);
+                    $this->code = $e->getStatusCode();
                 } else {
-                    array_push($this->messages, $e->getMessage());
+                    array_push($this->messages, $debug ? $e->getMessage() : self::GENERIC_ERROR_MESSAGE);
                 }
 
                 // If the return type is a view or a redirect, rethrow the exception to show the Laravel debug page

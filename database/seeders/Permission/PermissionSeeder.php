@@ -11,6 +11,10 @@ class PermissionSeeder extends Seeder
     public function run()
     {
         // Helper function to create permission group and permissions if they don't exist
+        $this->createPermissionGroupWithPermissions('Penilaian', [
+            'evaluation-create',
+        ]);
+
         $this->createPermissionGroupWithPermissions('Lokasi', [
             'location-read',
             'location-create',

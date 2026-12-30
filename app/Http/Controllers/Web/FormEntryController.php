@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\MasterController;
-use App\Models\Surah;
 use Illuminate\Http\Request;
 use App\Services\FormService;
 use App\Services\SurahService;
@@ -11,7 +10,7 @@ use App\Services\UserService;
 use App\Services\EntryHeaderService;
 use App\Services\EntryDetailService;
 use App\Services\LocationService;
-use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\ValidationException;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 
@@ -34,8 +33,9 @@ class FormEntryController extends MasterController
 
     public function create($formCode)
     {
+        abort_unless(Auth::user()->can('evaluation-create'), 403);
+
         $func = function () use ($formCode) {
-            //     // Authorization logic can be added here if needed
             $formData = $this->formService->getFormData($formCode);
             $breadcrumbs = ['Form Entry', 'Create', $formData['name']];
             $surahs = $this->surahService->getAllSurahForSelect();
@@ -50,67 +50,78 @@ class FormEntryController extends MasterController
         return $this->callFunction($func, view('form.entry.create'));
     }
 
-    public function store(Request $request)
+    public function store(Request $request, $formCode)
     {
-        $func = function () use ($request) {
+        abort_unless(Auth::user()->can('evaluation-create'), 403);
 
-            //Log::info('Form data received: ', $request->all());
-            $entryCode = Carbon::now()->format('YmdHisv');
-            // Validasi data
+        $func = function () use ($request, $formCode) {
+            // form_id selalu diambil dari formCode di URL, bukan dari input client
+            $form = $this->formService->getForm($formCode);
+
             $validated = $request->validate([
-                'form_id' => 'required|integer',
-                'user_id' => 'required|integer',
-                'surah_id' => 'required|integer',
-                'page' => 'required|integer',
-                'verse_start' => 'required|integer',
-                'verse_end' => 'required|integer',
+                'user_id' => 'required|integer|exists:users,id',
+                'surah_id' => 'required|integer|exists:surahs,id',
+                'page' => 'required|integer|min:1',
+                'verse_start' => 'required|integer|min:1',
+                'verse_end' => 'required|integer|min:1',
                 'entry_date' => 'required|date',
                 'counts' => 'required|array',
-                'counts.*' => 'integer',
+                'counts.*' => 'integer|min:0',
                 'notes' => 'nullable|string',
-                'kelas' => 'nullable|string',
-                'nilai' => 'nullable|string',
+                'kelas' => 'nullable|string|in:tamhidi1,tamhidi2,idadi,tajwidi',
+                'nilai' => 'nullable|string|in:lulus,tidak_lulus',
             ]);
 
-            $metadata = [
-                'kelas' => $request->kelas,
-                'nilai' => $request->nilai,
-            ];
+            // Peserta harus berada di lokasi yang sama dengan penguji
+            $allowedUserIds = $this->userService->getAllUserForSelect()->pluck('id')->all();
+            if (!in_array((int) $validated['user_id'], $allowedUserIds, true)) {
+                throw ValidationException::withMessages([
+                    'user_id' => ['Peserta tidak ditemukan di lokasi Anda.'],
+                ]);
+            }
 
-            // Siapkan data untuk EntryHeader
+            // Setiap butir penilaian harus milik form ini
+            $questionIds = $this->formService->getQuestionIds($form);
+            $invalidQuestionIds = array_diff(array_map('intval', array_keys($validated['counts'])), $questionIds);
+            if (!empty($invalidQuestionIds)) {
+                throw ValidationException::withMessages([
+                    'counts' => ['Butir penilaian tidak sesuai dengan form.'],
+                ]);
+            }
+
+            $entryCode = Carbon::now()->format('YmdHisv');
+
             $headerData = [
-                'form_id' => $request->form_id,
-                'user_id' => $request->user_id,
-                'surah_id' => $request->surah_id,
-                'page' => $request->page,
-                'verse_start' => $request->verse_start,
-                'verse_end' => $request->verse_end,
-                'entry_date' => $request->entry_date,
-                'notes' => $request->notes ?? null,
-                'approver_id' => Auth::id(), // Misalnya, user yang sedang login sebagai approver
+                'form_id' => $form->id,
+                'user_id' => $validated['user_id'],
+                'surah_id' => $validated['surah_id'],
+                'page' => $validated['page'],
+                'verse_start' => $validated['verse_start'],
+                'verse_end' => $validated['verse_end'],
+                'entry_date' => $validated['entry_date'],
+                'notes' => $validated['notes'] ?? null,
+                'approver_id' => Auth::id(), // user login = penguji
                 'entry_code' => $entryCode,
-                'metadata' => $metadata,
+                'metadata' => [
+                    'kelas' => $validated['kelas'] ?? null,
+                    'nilai' => $validated['nilai'] ?? null,
+                ],
             ];
 
-            // Buat EntryHeader
             $entryHeader = $this->entryHeaderService->createEntryHeader($headerData);
 
-            // Proses data counts untuk EntryDetail
-            $counts = $request->counts;
-            foreach ($counts as $questionId => $value) {
-                $detailData = [
+            foreach ($validated['counts'] as $questionId => $value) {
+                $this->entryDetailService->createEntryDetail([
                     'entry_header_id' => $entryHeader->id,
                     'question_id' => $questionId,
                     'string_value' => (string) $value,
-                    'entry_code' => $entryCode
-                ];
-
-                $this->entryDetailService->createEntryDetail($detailData);
+                    'entry_code' => $entryCode,
+                ]);
             }
 
-            $redirect = route('forms.create.tahsin-tilawah');
+            $redirect = route('forms.create', $form->form_code);
             $this->data = compact('redirect');
-            $this->messages = ['Tahsin tilawah berhasil ditambahkan!'];
+            $this->messages = [$form->name . ' berhasil ditambahkan!'];
         };
 
         return $this->callFunction($func);

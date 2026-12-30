@@ -133,7 +133,12 @@ class UserService extends MasterService
 
     public function getAllUserForSelect($locationId = null)
     {
-        $authLocations = json_decode(auth()->user()->location_id, true) ?? [];
+        $authLocations = self::decodeLocationIds(auth()->user()->location_id);
+
+        // User tanpa lokasi tidak boleh melihat user mana pun
+        if (empty($authLocations)) {
+            return collect();
+        }
 
         $query = User::active();
         // If a specific locationId is provided, filter by that single location
@@ -141,6 +146,14 @@ class UserService extends MasterService
             // If a single location id is provided, normalize numeric strings to int
             // so it matches JSON arrays stored as numbers (e.g. [1]).
             $locFilter = is_array($locationId) ? $locationId : (is_numeric($locationId) ? (int) $locationId : $locationId);
+
+            // Lokasi yang diminta harus termasuk lokasi milik user login
+            foreach ((array) $locFilter as $loc) {
+                if (!in_array((int) $loc, $authLocations, true)) {
+                    return collect();
+                }
+            }
+
             $query->whereJsonContains('location_id', $locFilter);
         } else {
             // Otherwise, apply the auth user's allowed locations (OR conditions)
@@ -158,5 +171,25 @@ class UserService extends MasterService
                 'id' => $user->id,
                 'label' => $user->name,
             ]);
+    }
+
+    /**
+     * Normalisasi users.location_id (JSON array string, contoh "[1,2]") menjadi array id.
+     * Data lama bisa berupa angka tunggal ("1"), jadi dibungkus menjadi array.
+     *
+     * @return int[]
+     */
+    public static function decodeLocationIds($raw): array
+    {
+        if ($raw === null || $raw === '') {
+            return [];
+        }
+
+        $decoded = json_decode((string) $raw, true);
+
+        return array_values(array_filter(
+            array_map('intval', (array) $decoded),
+            fn($id) => $id > 0
+        ));
     }
 }
